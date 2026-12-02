@@ -1,0 +1,30 @@
+name: Build Silent Voice for Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: Build executable
+        run: pyinstaller --noconfirm --clean --onefile --name SilentVoice --add-data "templates;templates" --add-data "static;static" app.py
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: SilentVoice-Windows-EXE
+          path: dist/SilentVoice.exe
